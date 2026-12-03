@@ -27,6 +27,12 @@ export function createApp() {
   app.use("/api/participaciones", participacionesRouter);
   app.use("/api/dashboard", dashboardRouter);
 
+  // ⚠️ TEMPORAL (final): un endpoint que falla a propósito, para tener un error
+  // reciente en Sentry el día de la mesa (Sentry guarda 30 días). Se saca después del final.
+  app.get("/api/falla", () => {
+    throw new Error("Falla de prueba del TP9");
+  });
+
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Ruta no encontrada" });
   });
