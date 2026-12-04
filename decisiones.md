@@ -849,6 +849,18 @@ Prendí las tres protecciones automáticas de GitHub (Dependabot, CodeQL y push 
 - Tarjeta nacida de Sentry: [#64](https://github.com/agustinagonzalezz/ingsoft3-tps/issues/64)
 - Seguridad: [Security](https://github.com/agustinagonzalezz/ingsoft3-tps/security)
 
+### Antes del final (diciembre)
+La consigna del integrador pide Sentry y el monitor **con historial**, y los dos guardan 30 días. Mi error y mi caída eran del 22 de octubre, así que el 4 de diciembre los repetí.
+
+- **Volvió `/api/falla`, a propósito y por poco tiempo.** Lo agregué de nuevo en el [#69](https://github.com/agustinagonzalezz/ingsoft3-tps/pull/69), con un comentario de que es temporal. Entró como cualquier cambio: PR, build y tests en verde, merge, deploy a QA, integración, e2e y mi aprobación de PROD. Comprobé en `/api/health` que PROD tenía el commit del merge (`ac550ce`). Lo saco después de la mesa.
+- **El error en Sentry:** abrí `/api/falla` en PROD y llegó *Error: Falla de prueba del TP9* al proyecto del back (`node-express`), con `environment` = `teampay-api-prod` y `release` = `ac550ce…`. La release es el mismo commit que devuelve `/api/health` y la misma etiqueta `sha-<commit>` de la imagen: así sé qué versión produjo cada error.
+- **La caída del monitor:** prendí el monitor, suspendí la api de PROD en Render a las **10:58**, el mail de **DOWN** llegó a las **11:04** (causa: **503 Service Unavailable**), reanudé a las **11:04** y el mail de **UP** llegó a las **11:24**. Después lo volví a pausar.
+  - Esta vez tardé **6 minutos** en enterarme, no 1 como en octubre. El monitor pregunta cada 5 minutos, así que me tocó el peor caso, y Render tardó un poco en suspender de verdad: el chequeo de las 11:03 todavía dio *Up*.
+  - La vuelta la marcó a los **20 minutos**, aunque Render mostraba el servicio *Live* desde las 11:04. En la lista de incidentes vi que el 22 de octubre ese mismo monitor también tardó 20 minutos, mientras el de `/api/health` volvió en 2. No sé exactamente por qué pasa; lo que aprendí es que el monitor cuenta lo que contesta la URL desde afuera, no lo que dice el panel de Render.
+- **Los tags que me faltaban:** no había creado `v2.0.0` ni `v3.0.0`. Los puse en el commit donde cerré cada TP: `v2.0.0` en `17d02a7` (*TP2: dockerizar app*, #7) y `v3.0.0` en `05111e3` (el #13, el PR que cierra la Task #10), con su release.
+
+Este apartado lo redactó Claude con los horarios y capturas que le pasé; los pasos en Render, UptimeRobot, Sentry y GitHub los hice yo.
+
 ### Declaración de uso de IA
 Usé Claude (asistente de IA) como guía, siguiendo la guía de la cátedra sección por sección. La IA escribió el `dependabot.yml`, el código de Sentry en el back y en el front (y su arreglo para la versión 11), el código inseguro de la demo de CodeQL y este archivo a partir de lo que fuimos haciendo. También me ayudó a elegir qué PR de Dependabot mergear y a diagnosticar por qué no llegaban los datos a Sentry.
 
