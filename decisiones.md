@@ -64,21 +64,19 @@ docker pull ghcr.io/agustinagonzalezz/ingsoft3-tps-frontend:sha-4cfaaeb179522cfa
 
 ## TP1 - Git colaborativo
 
-### Por que Git no pudo resolver el conflicto solo
+### Por qué Git no pudo resolver el conflicto solo
 
-Dos ramas (\feature/titulo-a\ y otra rama en paralelo) modificaron la **misma linea** del mismo archivo (\README.md\, la linea del titulo del proyecto) de forma simultanea, cada una con un texto distinto. Git resuelve automaticamente los cambios que tocan lineas o archivos distintos, pero cuando dos ramas editan la misma linea no tiene forma de decidir cual de las dos versiones es la "correcta" ? ambas son ediciones vlaidas del mismo lugar del archivo, y elegir entre ellas es una decision de contenido, no algo que se pueda resolver con un algoritmo de diff. Para que nunca hubiera aparecido el conflicto, alguna de las dos ramas tendria que haber hecho \pull\/rebase de \main\ antes de tocar esa linea, viendo el cambio de la otra rama antes de proponer el propio.
+Dos ramas (`feature/titulo-a` y otra rama en paralelo) modificaron la **misma línea** del mismo archivo (`README.md`, la línea del título del proyecto), cada una con un texto distinto. Git junta solo los cambios que tocan líneas o archivos distintos, pero cuando dos ramas editan la misma línea no tiene forma de decidir cuál de las dos versiones es la correcta: las dos son ediciones válidas del mismo lugar, y elegir entre ellas es una decisión de contenido, no algo que se pueda resolver con un algoritmo. Por eso marca el archivo con `<<<<<<<`, `=======` y `>>>>>>>`, y la decisión queda en manos de una persona. Para que el conflicto no apareciera, una de las dos ramas tendría que haber traído `main` (con `pull` o `rebase`) antes de tocar esa línea, viendo el cambio de la otra antes de proponer el suyo.
 
-### Problemas encontrados y como los resolv?
+### Problemas encontrados y cómo los resolví
 
-- El push directo a \main\ fue rechazado por la proteccion de rama configurada o confirmo que la regla alcanza tambien al dueño del repositorio, no solo a colaboradores externos.
-- Ademas del conflicto resuelto en el Pull Request, en algun punto me quedo un merge sin terminar **localmente**: Git bloqueaba \git switch main\ con el error \README.md: needs merge\ / \you need to resolve your current index first\. Eso significa que habia un conflicto de merge a mitad de resolver en mi copia local, distinto del conflicto ya resuelto en GitHub. Until it was cleared, ninguna rama nueva se podia crear. Lo resolvi revisando el estado con \git status\, identificando el archivo a medio resolver (\README.md\), completando su resolucion y confirmando el commit del merge antes de poder cambiar de rama.
+- El push directo a `main` fue rechazado por la protección de rama. Eso confirmó que la regla alcanza también a la dueña del repositorio, no solo a colaboradores externos.
+- Además del conflicto resuelto en el Pull Request, me quedó un merge sin terminar **en mi copia local**: Git no me dejaba hacer `git switch main` y decía `README.md: needs merge` / `you need to resolve your current index first`. Había un conflicto a medio resolver en mi máquina, distinto del que ya estaba resuelto en GitHub, y hasta resolverlo no podía cambiar de rama. Lo resolví mirando el estado con `git status`, encontrando el archivo pendiente (`README.md`), terminando de resolverlo y commiteando el merge.
+- Antes del final vi que el tag `v1.0.0` había quedado en el commit del push rechazado (`e89ee60`), que nunca entró a `main`: la protección cubre la rama, no los tags, y al pushear el tag subió ese commit. Lo moví a `984f8fa` (*Documento las evidencias*, #6), el commit de `main` donde cerró el TP1.
 
-### Declaracion de uso de IA
+### Declaración de uso de IA
 
-Use ChatGPT puntualmente para diagnosticar el error de merge local (\
-eeds merge\ / \
-esolve your current index first\) que me bloqueaba \git switch main\ ? no lograba identificar por que Git no me dejaba cambiar de rama si en apariencia no habia nada pendiente de mergear en GitHub. La IA me explico que el problema estaba en mi copia local, no en el remoto, y me guio a revisar \git status\ para encontrar el archivo a medio resolver. Lo verifique corriendo yo misma cada comando sugerido y confirmando en la salida de \git status\ que el conflicto local desaparecia antes de continuar. El resto del TP (ramas, PR, protecci?n de \main\, release) lo hice siguiendo la guia de la catedra sin asistencia adicional de IA.
-
+Usé ChatGPT puntualmente para diagnosticar el error de merge local (`needs merge` / `resolve your current index first`) que me bloqueaba `git switch main`: no entendía por qué Git no me dejaba cambiar de rama si en GitHub no había nada pendiente. La IA me explicó que el problema estaba en mi copia local, no en el remoto, y me guió a revisar `git status` para encontrar el archivo a medio resolver. Lo verifiqué corriendo yo misma cada comando y confirmando en la salida de `git status` que el conflicto local desaparecía antes de seguir. El resto del TP (ramas, PRs, protección de `main`, release) lo hice siguiendo la guía de la cátedra, sin asistencia de IA.
 
 ## TP2 — Contenedores
 
