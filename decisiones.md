@@ -857,8 +857,6 @@ La consigna del integrador pide Sentry y el monitor **con historial**, y los dos
   - La vuelta la marcó a los **20 minutos**, aunque Render mostraba el servicio *Live* desde las 11:04. En la lista de incidentes vi que el 22 de octubre ese mismo monitor también tardó 20 minutos, mientras el de `/api/health` volvió en 2. No sé exactamente por qué pasa; lo que aprendí es que el monitor cuenta lo que contesta la URL desde afuera, no lo que dice el panel de Render.
 - **Los tags que me faltaban:** no había creado `v2.0.0` ni `v3.0.0`. Los puse en el commit donde cerré cada TP: `v2.0.0` en `17d02a7` (*TP2: dockerizar app*, #7) y `v3.0.0` en `05111e3` (el #13, el PR que cierra la Task #10), con su release.
 
-Este apartado lo redactó Claude con los horarios y capturas que le pasé; los pasos en Render, UptimeRobot, Sentry y GitHub los hice yo.
-
 ### Declaración de uso de IA
 Usé Claude (asistente de IA) como guía, siguiendo la guía de la cátedra sección por sección. La IA escribió el `dependabot.yml`, el código de Sentry en el back y en el front (y su arreglo para la versión 11), el código inseguro de la demo de CodeQL y este archivo a partir de lo que fuimos haciendo. También me ayudó a elegir qué PR de Dependabot mergear y a diagnosticar por qué no llegaban los datos a Sentry.
 
