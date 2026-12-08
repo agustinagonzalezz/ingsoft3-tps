@@ -64,21 +64,19 @@ docker pull ghcr.io/agustinagonzalezz/ingsoft3-tps-frontend:sha-4cfaaeb179522cfa
 
 ## TP1 - Git colaborativo
 
-### Por que Git no pudo resolver el conflicto solo
+### Por qué Git no pudo resolver el conflicto solo
 
-Dos ramas (\feature/titulo-a\ y otra rama en paralelo) modificaron la **misma linea** del mismo archivo (\README.md\, la linea del titulo del proyecto) de forma simultanea, cada una con un texto distinto. Git resuelve automaticamente los cambios que tocan lineas o archivos distintos, pero cuando dos ramas editan la misma linea no tiene forma de decidir cual de las dos versiones es la "correcta" ? ambas son ediciones vlaidas del mismo lugar del archivo, y elegir entre ellas es una decision de contenido, no algo que se pueda resolver con un algoritmo de diff. Para que nunca hubiera aparecido el conflicto, alguna de las dos ramas tendria que haber hecho \pull\/rebase de \main\ antes de tocar esa linea, viendo el cambio de la otra rama antes de proponer el propio.
+Dos ramas (`feature/titulo-a` y otra rama en paralelo) modificaron la **misma línea** del mismo archivo (`README.md`, la línea del título del proyecto), cada una con un texto distinto. Git junta solo los cambios que tocan líneas o archivos distintos, pero cuando dos ramas editan la misma línea no tiene forma de decidir cuál de las dos versiones es la correcta: las dos son ediciones válidas del mismo lugar, y elegir entre ellas es una decisión de contenido, no algo que se pueda resolver con un algoritmo. Por eso marca el archivo con `<<<<<<<`, `=======` y `>>>>>>>`, y la decisión queda en manos de una persona. Para que el conflicto no apareciera, una de las dos ramas tendría que haber traído `main` (con `pull` o `rebase`) antes de tocar esa línea, viendo el cambio de la otra antes de proponer el suyo.
 
-### Problemas encontrados y como los resolv?
+### Problemas encontrados y cómo los resolví
 
-- El push directo a \main\ fue rechazado por la proteccion de rama configurada o confirmo que la regla alcanza tambien al dueño del repositorio, no solo a colaboradores externos.
-- Ademas del conflicto resuelto en el Pull Request, en algun punto me quedo un merge sin terminar **localmente**: Git bloqueaba \git switch main\ con el error \README.md: needs merge\ / \you need to resolve your current index first\. Eso significa que habia un conflicto de merge a mitad de resolver en mi copia local, distinto del conflicto ya resuelto en GitHub. Until it was cleared, ninguna rama nueva se podia crear. Lo resolvi revisando el estado con \git status\, identificando el archivo a medio resolver (\README.md\), completando su resolucion y confirmando el commit del merge antes de poder cambiar de rama.
+- El push directo a `main` fue rechazado por la protección de rama. Eso confirmó que la regla alcanza también a la dueña del repositorio, no solo a colaboradores externos.
+- Además del conflicto resuelto en el Pull Request, me quedó un merge sin terminar **en mi copia local**: Git no me dejaba hacer `git switch main` y decía `README.md: needs merge` / `you need to resolve your current index first`. Había un conflicto a medio resolver en mi máquina, distinto del que ya estaba resuelto en GitHub, y hasta resolverlo no podía cambiar de rama. Lo resolví mirando el estado con `git status`, encontrando el archivo pendiente (`README.md`), terminando de resolverlo y commiteando el merge.
+- Antes del final vi que el tag `v1.0.0` había quedado en el commit del push rechazado (`e89ee60`), que nunca entró a `main`: la protección cubre la rama, no los tags, y al pushear el tag subió ese commit. Lo moví a `984f8fa` (*Documento las evidencias*, #6), el commit de `main` donde cerró el TP1.
 
-### Declaracion de uso de IA
+### Declaración de uso de IA
 
-Use ChatGPT puntualmente para diagnosticar el error de merge local (\
-eeds merge\ / \
-esolve your current index first\) que me bloqueaba \git switch main\ ? no lograba identificar por que Git no me dejaba cambiar de rama si en apariencia no habia nada pendiente de mergear en GitHub. La IA me explico que el problema estaba en mi copia local, no en el remoto, y me guio a revisar \git status\ para encontrar el archivo a medio resolver. Lo verifique corriendo yo misma cada comando sugerido y confirmando en la salida de \git status\ que el conflicto local desaparecia antes de continuar. El resto del TP (ramas, PR, protecci?n de \main\, release) lo hice siguiendo la guia de la catedra sin asistencia adicional de IA.
-
+Usé ChatGPT puntualmente para diagnosticar el error de merge local (`needs merge` / `resolve your current index first`) que me bloqueaba `git switch main`: no entendía por qué Git no me dejaba cambiar de rama si en GitHub no había nada pendiente. La IA me explicó que el problema estaba en mi copia local, no en el remoto, y me guió a revisar `git status` para encontrar el archivo a medio resolver. Lo verifiqué corriendo yo misma cada comando y confirmando en la salida de `git status` que el conflicto local desaparecía antes de seguir. El resto del TP (ramas, PRs, protección de `main`, release) lo hice siguiendo la guía de la cátedra, sin asistencia de IA.
 
 ## TP2 — Contenedores
 
@@ -848,6 +846,18 @@ Prendí las tres protecciones automáticas de GitHub (Dependabot, CodeQL y push 
 - Sentry en back y front: [#63](https://github.com/agustinagonzalezz/ingsoft3-tps/pull/63)
 - Tarjeta nacida de Sentry: [#64](https://github.com/agustinagonzalezz/ingsoft3-tps/issues/64)
 - Seguridad: [Security](https://github.com/agustinagonzalezz/ingsoft3-tps/security)
+
+### Antes del final (diciembre)
+La consigna del integrador pide Sentry y el monitor **con historial**, y los dos guardan 30 días. Mi error y mi caída eran del 22 de octubre, así que el 4 de diciembre los repetí.
+
+- **Volvió `/api/falla`, a propósito y por poco tiempo.** Lo agregué de nuevo en el [#69](https://github.com/agustinagonzalezz/ingsoft3-tps/pull/69), con un comentario de que es temporal. Entró como cualquier cambio: PR, build y tests en verde, merge, deploy a QA, integración, e2e y mi aprobación de PROD. Comprobé en `/api/health` que PROD tenía el commit del merge (`ac550ce`). Lo saco después de la mesa.
+- **El error en Sentry:** abrí `/api/falla` en PROD y llegó *Error: Falla de prueba del TP9* al proyecto del back (`node-express`), con `environment` = `teampay-api-prod` y `release` = `ac550ce…`. La release es el mismo commit que devuelve `/api/health` y la misma etiqueta `sha-<commit>` de la imagen: así sé qué versión produjo cada error.
+- **La caída del monitor:** prendí el monitor, suspendí la api de PROD en Render a las **10:58**, el mail de **DOWN** llegó a las **11:04** (causa: **503 Service Unavailable**), reanudé a las **11:04** y el mail de **UP** llegó a las **11:24**. Después lo volví a pausar.
+  - Esta vez tardé **6 minutos** en enterarme, no 1 como en octubre. El monitor pregunta cada 5 minutos, así que me tocó el peor caso, y Render tardó un poco en suspender de verdad: el chequeo de las 11:03 todavía dio *Up*.
+  - La vuelta la marcó a los **20 minutos**, aunque Render mostraba el servicio *Live* desde las 11:04. En la lista de incidentes vi que el 22 de octubre ese mismo monitor también tardó 20 minutos, mientras el de `/api/health` volvió en 2. No sé exactamente por qué pasa; lo que aprendí es que el monitor cuenta lo que contesta la URL desde afuera, no lo que dice el panel de Render.
+- **Los tags que me faltaban:** no había creado `v2.0.0` ni `v3.0.0`. Los puse en el commit donde cerré cada TP: `v2.0.0` en `17d02a7` (*TP2: dockerizar app*, #7) y `v3.0.0` en `05111e3` (el #13, el PR que cierra la Task #10), con su release.
+
+Este apartado lo redactó Claude con los horarios y capturas que le pasé; los pasos en Render, UptimeRobot, Sentry y GitHub los hice yo.
 
 ### Declaración de uso de IA
 Usé Claude (asistente de IA) como guía, siguiendo la guía de la cátedra sección por sección. La IA escribió el `dependabot.yml`, el código de Sentry en el back y en el front (y su arreglo para la versión 11), el código inseguro de la demo de CodeQL y este archivo a partir de lo que fuimos haciendo. También me ayudó a elegir qué PR de Dependabot mergear y a diagnosticar por qué no llegaban los datos a Sentry.
