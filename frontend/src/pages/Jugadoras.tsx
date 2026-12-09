@@ -24,7 +24,7 @@ export function JugadorasPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold">Jugadoras</h1>
+        <h1 className="text-xl font-semibold">Jugadoras hola</h1>
         <p className="text-sm text-zinc-600">Alta, edición de nombre y estado activo/inactivo.</p>
       </div>
 
